@@ -15,5 +15,10 @@
   "plugins.win_process_adapter.game.config.summary.timeout": "{seconds}s",
   "plugins.win_process_adapter.game.config.summary.direct_launch": "Direct launch",
   "plugins.win_process_adapter.game.config.summary.via_launcher": "Via launcher",
-  "plugins.win_process_adapter.game.config.summary.force_close": "Force close"
+  "plugins.win_process_adapter.game.config.summary.force_close": "Force close",
+  "plugins.win_process_adapter.game.config.info.name.tip": "Game name shown in MAS",
+  "plugins.win_process_adapter.game.config.info.concurrent_execution.tip": "Allow tasks for this game to run concurrently",
+  "plugins.win_process_adapter.game.config.info.path.tip": "Select the game executable",
+  "plugins.win_process_adapter.game.config.info.launch_path.tip": "Choose a launcher, or leave blank to start the game directly",
+  "plugins.win_process_adapter.game.config.info.working_directory.tip": "Leave blank to use the directory containing the executable being launched"
 }

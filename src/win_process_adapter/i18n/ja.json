@@ -15,5 +15,10 @@
   "plugins.win_process_adapter.game.config.summary.timeout": "{seconds}秒",
   "plugins.win_process_adapter.game.config.summary.direct_launch": "直接起動",
   "plugins.win_process_adapter.game.config.summary.via_launcher": "ランチャー経由",
-  "plugins.win_process_adapter.game.config.summary.force_close": "強制終了"
+  "plugins.win_process_adapter.game.config.summary.force_close": "強制終了",
+  "plugins.win_process_adapter.game.config.info.name.tip": "MAS で表示するゲーム名",
+  "plugins.win_process_adapter.game.config.info.concurrent_execution.tip": "このゲームのタスクの同時実行を許可する",
+  "plugins.win_process_adapter.game.config.info.path.tip": "ゲームの実行ファイルを選択します",
+  "plugins.win_process_adapter.game.config.info.launch_path.tip": "ランチャーを選択します。空欄の場合はゲームを直接起動します",
+  "plugins.win_process_adapter.game.config.info.working_directory.tip": "空欄の場合は起動するプログラムのフォルダーを使用します"
 }

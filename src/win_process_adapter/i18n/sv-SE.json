@@ -15,5 +15,10 @@
   "plugins.win_process_adapter.game.config.summary.timeout": "{seconds} s",
   "plugins.win_process_adapter.game.config.summary.direct_launch": "Direktstart",
   "plugins.win_process_adapter.game.config.summary.via_launcher": "Via startprogram",
-  "plugins.win_process_adapter.game.config.summary.force_close": "Tvångsavsluta"
+  "plugins.win_process_adapter.game.config.summary.force_close": "Tvångsavsluta",
+  "plugins.win_process_adapter.game.config.info.name.tip": "Spelets namn i MAS",
+  "plugins.win_process_adapter.game.config.info.concurrent_execution.tip": "Tillåt att uppgifter för det här spelet körs samtidigt",
+  "plugins.win_process_adapter.game.config.info.path.tip": "Välj spelets körbara fil",
+  "plugins.win_process_adapter.game.config.info.launch_path.tip": "Välj en startklient eller lämna tomt för att starta spelet direkt",
+  "plugins.win_process_adapter.game.config.info.working_directory.tip": "Lämna tomt för att använda mappen för programmet som startas"
 }

@@ -15,5 +15,10 @@
   "plugins.win_process_adapter.game.config.summary.timeout": "{seconds}s",
   "plugins.win_process_adapter.game.config.summary.direct_launch": "直接启动",
   "plugins.win_process_adapter.game.config.summary.via_launcher": "经启动器",
-  "plugins.win_process_adapter.game.config.summary.force_close": "强制关闭"
+  "plugins.win_process_adapter.game.config.summary.force_close": "强制关闭",
+  "plugins.win_process_adapter.game.config.info.name.tip": "在 MAS 中显示的游戏名称",
+  "plugins.win_process_adapter.game.config.info.concurrent_execution.tip": "是否允许该游戏的任务并发执行",
+  "plugins.win_process_adapter.game.config.info.path.tip": "选择游戏可执行文件",
+  "plugins.win_process_adapter.game.config.info.launch_path.tip": "选择启动器；留空则直接启动游戏",
+  "plugins.win_process_adapter.game.config.info.working_directory.tip": "留空则使用启动程序所在的目录"
 }

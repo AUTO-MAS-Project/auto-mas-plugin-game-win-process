@@ -3,7 +3,7 @@
   "plugins.win_process_adapter.game.config.info.path.label": "可執行程式",
   "plugins.win_process_adapter.game.config.info.launch_path.label": "啟動器",
   "plugins.win_process_adapter.game.config.info.launch_with_launcher.label": "透過啟動器啟動",
-  "plugins.win_process_adapter.game.config.info.launch_with_launcher.tip": "指定啟動器並開啟此項後，透過啟動器啟動遊戲。啟動器留空時直接啟動遊戲。",
+  "plugins.win_process_adapter.game.config.info.launch_with_launcher.tip": "指定啟動器並開啟此項後，僅開啟啟動器並等待遊戲程序，不會自動點擊啟動器按鈕。啟動器留空時直接啟動遊戲。",
   "plugins.win_process_adapter.game.config.info.working_directory.label": "工作目錄",
   "plugins.win_process_adapter.game.config.info.arguments.label": "啟動引數",
   "plugins.win_process_adapter.game.config.info.arguments.tip": "每行一個引數；一行中的空格屬於同一引數",

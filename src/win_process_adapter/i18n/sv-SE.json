@@ -3,7 +3,7 @@
   "plugins.win_process_adapter.game.config.info.path.label": "Körbar fil",
   "plugins.win_process_adapter.game.config.info.launch_path.label": "Startprogram",
   "plugins.win_process_adapter.game.config.info.launch_with_launcher.label": "Använd startprogram",
-  "plugins.win_process_adapter.game.config.info.launch_with_launcher.tip": "Starta spelet via det angivna startprogrammet. Om sökvägen är tom startas spelet direkt.",
+  "plugins.win_process_adapter.game.config.info.launch_with_launcher.tip": "Öppnar bara det angivna startprogrammet och väntar på spelprocessen. Inga knappar i startprogrammet klickas automatiskt. Om sökvägen är tom startas spelet direkt.",
   "plugins.win_process_adapter.game.config.info.working_directory.label": "Arbetskatalog",
   "plugins.win_process_adapter.game.config.info.arguments.label": "Startargument",
   "plugins.win_process_adapter.game.config.info.arguments.tip": "Ett argument per rad. Blanksteg inom en rad bevaras.",

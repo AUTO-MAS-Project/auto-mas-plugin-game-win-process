@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, Mock, patch
 from auto_mas_core import ConfigCollection, DeviceStatus
 from auto_mas_core.adapters.game import TRIGGER_TICKET, game_control_created
 from auto_mas_core.host.config_errors import ReportableError
-from auto_mas_core.utils import ProcessManager
+from auto_mas_core.utils import ProcessInfo, ProcessManager
 
 from win_process_adapter.plugin import Plugin
 
@@ -72,7 +72,10 @@ class DefaultClientTest(unittest.IsolatedAsyncioTestCase):
             patch.object(ProcessManager, "show_window") as show,
             patch.object(ProcessManager, "close") as close,
         ):
-            with self.assertRaises(TimeoutError):
+            with self.assertRaisesRegex(
+                ReportableError,
+                r"已打开启动器（launcher\.exe），等待游戏进程（game\.exe）超过 60 秒",
+            ):
                 await control.open(device.uid, ticket=TRIGGER_TICKET)
             self.assertEqual(device.info.status, DeviceStatus.OFFLINE)
             with self.assertRaisesRegex(ReportableError, "启动器.*12345"):
@@ -92,6 +95,79 @@ class DefaultClientTest(unittest.IsolatedAsyncioTestCase):
             child.terminate.assert_called_once()
             await control.open(device.uid, ticket=TRIGGER_TICKET)
             self.assertEqual(device.info.status, DeviceStatus.ONLINE)
+
+    async def test_launcher_search_timeout_with_legacy_host(self):
+        root = Path(self.enterContext(TemporaryDirectory())).resolve()
+        game, launcher = root / "game.exe", root / "launcher.exe"
+        game.touch()
+        launcher.touch()
+        plugin = Plugin()
+        entry = plugin.game_class.build(
+            info={"path": str(game), "launch_path": str(launcher), "wait_time": 180}
+        )
+        await entry.activate()
+        control = plugin.control_class(config=entry)
+        await control.ensure_devices()
+
+        async def launch(manager, program, *, cwd, target_process, breakaway):
+            raise RuntimeError("未能在限定时间内找到目标进程")
+
+        with (
+            patch("psutil.process_iter", return_value=[]),
+            patch.object(ProcessManager, "open_process", launch),
+            self.assertRaisesRegex(
+                ReportableError,
+                r"已打开启动器（launcher\.exe），未能在限定时间内检测到游戏进程（game\.exe）。请在启动器中手动点击进入游戏",
+            ) as caught,
+        ):
+            await control.open(entry.devices["client"].uid, ticket=TRIGGER_TICKET)
+        self.assertNotIn("180 秒", str(caught.exception))
+        self.assertIsInstance(caught.exception.__cause__, RuntimeError)
+
+    async def test_direct_launch_timeout_and_early_exit(self):
+        game = Path(self.enterContext(TemporaryDirectory())).resolve() / "game.exe"
+        game.touch()
+        plugin = Plugin()
+        entry = plugin.game_class.build(info={"path": str(game), "wait_time": 45})
+        await entry.activate()
+        control = plugin.control_class(config=entry)
+        await control.ensure_devices()
+        uid = entry.devices["client"].uid
+
+        with (
+            patch("psutil.process_iter", return_value=[]),
+            patch.object(
+                ProcessManager, "open_process", side_effect=[TimeoutError, None]
+            ),
+        ):
+            with self.assertRaisesRegex(
+                ReportableError,
+                r"启动游戏（game\.exe）超过 45 秒未响应，请检查游戏路径与启动参数",
+            ):
+                await control.open(uid, ticket=TRIGGER_TICKET)
+            with self.assertRaisesRegex(RuntimeError, "游戏启动后已经退出"):
+                await control.open(uid, ticket=TRIGGER_TICKET)
+
+    async def test_protocol_uses_configured_timeout(self):
+        game = Path(self.enterContext(TemporaryDirectory())).resolve() / "game.exe"
+        game.touch()
+        plugin = Plugin()
+        entry = plugin.game_class.build(info={"path": str(game), "wait_time": 45})
+        await entry.activate()
+        control = plugin.control_class(config=entry)
+        await control.ensure_devices()
+
+        with (
+            patch("psutil.process_iter", return_value=[]),
+            patch.object(ProcessManager, "open_protocol") as launch,
+        ):
+            await control.start_protocol(
+                entry.devices["client"].uid,
+                "game://start",
+                ProcessInfo(exe=str(game)),
+                ticket=TRIGGER_TICKET,
+            )
+            self.assertEqual(launch.await_args.kwargs["target_timeout"], 45)
 
     async def test_refresh_only_counts_clients_in_current_session(self):
         game = Path(self.enterContext(TemporaryDirectory())).resolve() / "game.exe"
@@ -189,6 +265,10 @@ class DefaultClientTest(unittest.IsolatedAsyncioTestCase):
                         launch.await_args.args, (program, "--profile", "My Game")
                     )
                     tracked = launch.await_args.kwargs.get("target_process")
+                    self.assertEqual(
+                        launch.await_args.kwargs.get("target_timeout"),
+                        45 if program == launcher else None,
+                    )
                     self.assertEqual(
                         tracked.exe if tracked else None,
                         str(game) if program == launcher else None,

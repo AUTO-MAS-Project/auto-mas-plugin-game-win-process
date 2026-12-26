@@ -48,7 +48,8 @@ class WinProcessGame(GameEntry):
             default=None, description="启动器路径，留空直接启动游戏"
         )
         launch_with_launcher: Annotated[bool, ui(span=8)] = Field(
-            default=True, description="已设置启动器时通过启动器启动"
+            default=True,
+            description="已设置启动器时，仅打开启动器并等待游戏进程，不会自动点击启动器按钮",
         )
         arguments: Annotated[list[str], ui(widget="textarea")] = Field(
             default_factory=list, description="启动参数，每行一个参数"

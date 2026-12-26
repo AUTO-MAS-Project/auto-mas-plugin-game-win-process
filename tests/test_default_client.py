@@ -7,12 +7,28 @@ from unittest.mock import AsyncMock, Mock, patch
 from auto_mas_core import ConfigCollection, DeviceStatus
 from auto_mas_core.adapters.game import TRIGGER_TICKET, game_control_created
 from auto_mas_core.host.config_errors import ReportableError
+from auto_mas_core.host.task_proxy_helpers import split_args
 from auto_mas_core.utils import ProcessInfo, ProcessManager
 
 from win_process_adapter.plugin import Plugin
+from win_process_adapter.schema import WinProcessGame
 
 
 class DefaultClientTest(unittest.IsolatedAsyncioTestCase):
+    def test_legacy_arguments_keep_boundaries_after_save_and_reload(self):
+        for args in (
+            [],
+            ["-screen-width", "1920", "-screen-height", "1080"],
+            ["--profile", r"C:\Games\O'Brien Test", 'say "hi"', ""],
+            ["-screen-width 1920 -screen-height 1080"],
+        ):
+            with self.subTest(args=args):
+                info = WinProcessGame.Info.model_validate({"arguments": args})
+                saved = info.model_dump(mode="json", context={"audience": "persist"})
+                self.assertIsInstance(saved["arguments"], str)
+                reloaded = WinProcessGame.Info.model_validate(saved)
+                self.assertEqual(split_args(reloaded.arguments), args)
+
     async def test_new_target_has_one_offline_client(self):
         executable = (
             Path(self.enterContext(TemporaryDirectory())).resolve() / "offline-game.exe"
@@ -229,7 +245,7 @@ class DefaultClientTest(unittest.IsolatedAsyncioTestCase):
                             "path": str(game),
                             "launch_path": str(path) if path else None,
                             "launch_with_launcher": enabled,
-                            "arguments": ["--profile", "My Game"],
+                            "arguments": '-screen-width 1920 --profile "My Game"',
                             "wait_time": 45,
                             "force_kill": True,
                         }
@@ -262,7 +278,8 @@ class DefaultClientTest(unittest.IsolatedAsyncioTestCase):
                 ):
                     await control.open(device.uid, ticket=TRIGGER_TICKET)
                     self.assertEqual(
-                        launch.await_args.args, (program, "--profile", "My Game")
+                        launch.await_args.args,
+                        (program, "-screen-width", "1920", "--profile", "My Game"),
                     )
                     tracked = launch.await_args.kwargs.get("target_process")
                     self.assertEqual(

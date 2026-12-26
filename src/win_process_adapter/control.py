@@ -14,6 +14,7 @@ from uuid import UUID
 
 from auto_mas_core import DeviceStatus, DeviceSubscribeError, GameControl, LockTicket
 from auto_mas_core.host.config_errors import ReportableError
+from auto_mas_core.host.task_proxy_helpers import split_args
 from auto_mas_core.host.utils_common_process_operations import iter_scoped_process_info
 from auto_mas_core.utils import ProcessInfo, ProcessManager, file_lock
 
@@ -187,7 +188,7 @@ class WinProcessControl(GameControl[WinProcessGame, WinProcessDevice]):
             program = entry.launcher or entry.executable
             await self._launch(
                 program,
-                *entry.info.arguments,
+                *split_args(entry.info.arguments),
                 cwd=entry.info.working_directory or program.parent,
             )
 

@@ -3,7 +3,7 @@
   "plugins.win_process_adapter.game.config.info.path.label": "Executable",
   "plugins.win_process_adapter.game.config.info.launch_path.label": "Launcher",
   "plugins.win_process_adapter.game.config.info.launch_with_launcher.label": "Launch through launcher",
-  "plugins.win_process_adapter.game.config.info.launch_with_launcher.tip": "Use the configured launcher to start the game. If the launcher path is empty, start the game directly.",
+  "plugins.win_process_adapter.game.config.info.launch_with_launcher.tip": "When enabled, this only opens the configured launcher and waits for the game process. It does not click any launcher buttons automatically. If the launcher path is empty, the game starts directly.",
   "plugins.win_process_adapter.game.config.info.working_directory.label": "Working directory",
   "plugins.win_process_adapter.game.config.info.arguments.label": "Launch arguments",
   "plugins.win_process_adapter.game.config.info.arguments.tip": "One argument per line; spaces within a line are preserved.",

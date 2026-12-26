@@ -3,7 +3,7 @@
   "plugins.win_process_adapter.game.config.info.path.label": "可执行程序",
   "plugins.win_process_adapter.game.config.info.launch_path.label": "启动器",
   "plugins.win_process_adapter.game.config.info.launch_with_launcher.label": "通过启动器启动",
-  "plugins.win_process_adapter.game.config.info.launch_with_launcher.tip": "已指定启动器并开启此项时，通过启动器启动游戏。启动器留空时直接启动游戏。",
+  "plugins.win_process_adapter.game.config.info.launch_with_launcher.tip": "已指定启动器并开启此项时，仅打开启动器并等待游戏进程，不会自动点击启动器按钮。启动器留空时直接启动游戏。",
   "plugins.win_process_adapter.game.config.info.working_directory.label": "工作目录",
   "plugins.win_process_adapter.game.config.info.arguments.label": "启动参数",
   "plugins.win_process_adapter.game.config.info.arguments.tip": "每行一个参数；一行中的空格属于同一参数",

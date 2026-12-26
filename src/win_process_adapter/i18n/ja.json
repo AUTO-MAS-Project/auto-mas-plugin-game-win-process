@@ -3,7 +3,7 @@
   "plugins.win_process_adapter.game.config.info.path.label": "実行ファイル",
   "plugins.win_process_adapter.game.config.info.launch_path.label": "ランチャー",
   "plugins.win_process_adapter.game.config.info.launch_with_launcher.label": "ランチャー経由で起動",
-  "plugins.win_process_adapter.game.config.info.launch_with_launcher.tip": "有効にすると指定したランチャーからゲームを起動します。ランチャーが未設定の場合は直接起動します。",
+  "plugins.win_process_adapter.game.config.info.launch_with_launcher.tip": "有効にすると、指定したランチャーを開いてゲームプロセスの起動を待つだけで、ランチャーのボタンは自動でクリックしません。ランチャーが未設定の場合は直接起動します。",
   "plugins.win_process_adapter.game.config.info.working_directory.label": "作業フォルダー",
   "plugins.win_process_adapter.game.config.info.arguments.label": "起動引数",
   "plugins.win_process_adapter.game.config.info.arguments.tip": "1 行に 1 引数。行内の空白は保持されます。",

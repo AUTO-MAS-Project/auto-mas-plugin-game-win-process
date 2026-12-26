@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import inspect
 import os
 import tempfile
 from collections.abc import Awaitable, Callable
@@ -17,6 +18,13 @@ from auto_mas_core.host.utils_common_process_operations import iter_scoped_proce
 from auto_mas_core.utils import ProcessInfo, ProcessManager, file_lock
 
 from .schema import WinProcessDevice, WinProcessGame
+
+
+def _supports_target_timeout(method: Callable) -> bool:
+    params = inspect.signature(method).parameters
+    return "target_timeout" in params or any(
+        p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values()
+    )
 
 
 def _find_client(executable: Path) -> ProcessInfo | None:
@@ -129,13 +137,41 @@ class WinProcessControl(GameControl[WinProcessGame, WinProcessDevice]):
         via_launcher = program.resolve() != executable.resolve()
         if options.get("target_process") is None and via_launcher:
             options["target_process"] = ProcessInfo(exe=str(executable))
+        wait_time = self.config.info.wait_time
+        if (
+            options.get("target_process") is not None
+            and "target_timeout" not in options
+            and _supports_target_timeout(self._process.open_process)
+        ):
+            options["target_timeout"] = wait_time
         options["breakaway"] = True
         previous = self._process.launched_process
+        deadline = asyncio.timeout(wait_time)
         try:
-            async with asyncio.timeout(self.config.info.wait_time):
+            async with deadline:
                 await self._process.open_process(program, *args, **options)
                 if not await self._process.is_running():
                     raise RuntimeError("游戏启动后已经退出")
+        except (TimeoutError, RuntimeError) as error:
+            is_search_timeout = (
+                isinstance(error, RuntimeError)
+                and str(error) == "未能在限定时间内找到目标进程"
+            )
+            if isinstance(error, RuntimeError) and not is_search_timeout:
+                raise
+            if via_launcher:
+                if is_search_timeout and not deadline.expired():
+                    raise ReportableError(
+                        f"已打开启动器（{program.name}），未能在限定时间内检测到游戏进程"
+                        f"（{executable.name}）。请在启动器中手动点击进入游戏，并核对可执行程序路径。"
+                    ) from error
+                raise ReportableError(
+                    f"已打开启动器（{program.name}），等待游戏进程（{executable.name}）"
+                    f"超过 {wait_time} 秒。请在启动器中手动点击进入游戏，并核对可执行程序路径。"
+                ) from error
+            raise ReportableError(
+                f"启动游戏（{program.name}）超过 {wait_time} 秒未响应，请检查游戏路径与启动参数。"
+            ) from error
         finally:
             # 等待游戏超时或被取消时，仍要保留已创建的启动器供显式清理。
             if self._process.launched_process is not previous:
@@ -256,7 +292,12 @@ class WinProcessControl(GameControl[WinProcessGame, WinProcessDevice]):
             await self._refresh_for_launch()
             try:
                 async with asyncio.timeout(self.config.info.wait_time):
-                    await self._process.open_protocol(url, self._target(target))
+                    options = {}
+                    if _supports_target_timeout(self._process.open_protocol):
+                        options["target_timeout"] = self.config.info.wait_time
+                    await self._process.open_protocol(
+                        url, self._target(target), **options
+                    )
             finally:
                 await self._refresh()
 

@@ -6,7 +6,7 @@
   "plugins.win_process_adapter.game.config.info.launch_with_launcher.tip": "Öppnar bara det angivna startprogrammet och väntar på spelprocessen. Inga knappar i startprogrammet klickas automatiskt. Om sökvägen är tom startas spelet direkt.",
   "plugins.win_process_adapter.game.config.info.working_directory.label": "Arbetskatalog",
   "plugins.win_process_adapter.game.config.info.arguments.label": "Startargument",
-  "plugins.win_process_adapter.game.config.info.arguments.tip": "Ett argument per rad. Blanksteg inom en rad bevaras.",
+  "plugins.win_process_adapter.game.config.info.arguments.tip": "Separera argument med mellanslag. Omge argument som innehåller mellanslag med dubbla citattecken.",
   "plugins.win_process_adapter.game.config.info.wait_time.label": "Tidsgräns",
   "plugins.win_process_adapter.game.config.info.wait_time.unit": "s",
   "plugins.win_process_adapter.game.config.info.wait_time.tip": "Så länge väntar AUTO-MAS på att spelet ska starta eller avslutas.",

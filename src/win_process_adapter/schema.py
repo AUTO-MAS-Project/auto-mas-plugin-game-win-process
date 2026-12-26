@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shlex
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -17,7 +18,8 @@ from auto_mas_core import (
     ui,
     virtual_field,
 )
-from pydantic import Field, StrictStr
+from auto_mas_core.host.config_types import CliArgumentString
+from pydantic import Field, StrictStr, field_validator
 
 
 class WinProcessDevice(GameDeviceEntry):
@@ -51,9 +53,7 @@ class WinProcessGame(GameEntry):
             default=True,
             description="已设置启动器时，仅打开启动器并等待游戏进程，不会自动点击启动器按钮",
         )
-        arguments: Annotated[list[str], ui(widget="textarea")] = Field(
-            default_factory=list, description="启动参数，每行一个参数"
-        )
+        arguments: CliArgumentString = Field(default="", description="启动参数")
         working_directory: Annotated[FolderPath, ui(span=24)] = Field(
             default=None, description="工作目录，留空使用启动程序所在目录"
         )
@@ -63,6 +63,16 @@ class WinProcessGame(GameEntry):
         force_kill: Annotated[bool, ui(span=12)] = Field(
             default=False, description="关闭时强制结束目标进程"
         )
+
+        @field_validator("arguments", mode="before")
+        @classmethod
+        def _convert_legacy_arguments(cls, value: object) -> object:
+            if not isinstance(value, list):
+                return value
+            if not all(isinstance(arg, str) for arg in value):
+                raise ValueError("启动参数列表只能包含字符串")
+            # 旧配置每项对应一个实参，保留其中的空格、引号和空参数。
+            return shlex.join(value)
 
     ui: Ui = Field(default_factory=Ui)  # pyright: ignore[reportIncompatibleVariableOverride]
     info: Info = Field(default_factory=Info, description="游戏信息")  # pyright: ignore[reportIncompatibleVariableOverride]

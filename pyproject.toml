@@ -15,7 +15,7 @@ keywords = ["auto-mas-plugin", "auto-mas-id:win_process_adapter"]
 dependencies = ["auto-mas-core>=5.10.0b4,<5.11"]
 
 [project.urls]
-Changelog = "https://github.com/AUTO-MAS-Project/auto-mas-plugin-game-win-process/blob/master/CHANGELOG.md"
+Changelog = "https://github.com/AUTO-MAS-Project/auto-mas-plugin-game-win-process/blob/main/CHANGELOG.md"
 Homepage = "https://github.com/AUTO-MAS-Project/auto-mas-plugin-game-win-process"
 Repository = "https://github.com/AUTO-MAS-Project/auto-mas-plugin-game-win-process"
 Documentation = "https://github.com/AUTO-MAS-Project/auto-mas-plugin-game-win-process/blob/master/README.md"
